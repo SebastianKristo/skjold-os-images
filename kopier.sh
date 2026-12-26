@@ -25,9 +25,14 @@ for n in "${alle[@]}"; do
   else
     # Egen merkelapp per utgave, så det går an å gå tilbake til en tidligere.
     merke="utgave-$(cut -c8-19 <<<"$kilde")"
-    if docker buildx imagetools create -t "$TIL/$n:latest" -t "$TIL/$n:$merke" "$FRA/$n@$kilde" >/dev/null \
-      && [ "$(sum "$TIL/$n:latest")" = "$kilde" ]; then r="kopiert ($merke)"
-    else r='FEIL: kopieringen gikk ikke'; feil=1; fi
+    r='FEIL: kopieringen gikk ikke'
+    # Registeret avviser av og til et bilde («denied») og godtar det samme like etter.
+    for pause in 0 15 45; do
+      sleep "$pause"
+      if docker buildx imagetools create -t "$TIL/$n:latest" -t "$TIL/$n:$merke" "$FRA/$n@$kilde" >/dev/null \
+        && [ "$(sum "$TIL/$n:latest")" = "$kilde" ]; then r="kopiert ($merke)"; break; fi
+    done
+    [[ $r == FEIL* ]] && feil=1
   fi
   echo "$n: $r ${kilde:-}"
   printf '| %s | %s | `%s` |\n' "$n" "$r" "${kilde:0:19}" >> "$OPPSUMMERING"

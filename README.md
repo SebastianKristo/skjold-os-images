@@ -35,8 +35,8 @@ på nytt, så de er identiske. Hver utgave får også en egen merkelapp, `utgave
 
 ## Tilgang
 
-Repoet er privat, så nye bilder er også private. En server må logge inn på `ghcr.io` for å hente dem. De samme
-bildene ligger fortsatt åpent under `ghcr.io/sebastiankristo/skjold/`.
+Repoet og bildene er åpne, så en server kan hente dem uten å logge inn. De samme bildene ligger fortsatt under
+`ghcr.io/sebastiankristo/skjold/`, og eksisterende oppsett henter derfra til de blir byttet over.
 
 ## Ikke med
 
