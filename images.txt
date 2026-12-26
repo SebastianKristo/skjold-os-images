@@ -1,0 +1,17 @@
+# Navnene på Docker-bildene, ett per linje. Kopieres av kopier.sh.
+musikk
+finner
+stack
+bilder
+bilder-ml
+media
+drive
+drive-lager
+backup
+oppdaterer
+kontor
+glimt
+torden
+huske
+notat
+skriv

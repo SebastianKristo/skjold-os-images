@@ -1,0 +1,37 @@
+# Henter de ferdige Docker-bildene fra skjold hit, én gang i døgnet og når du starter den selv
+# (Actions → «Kopier Docker-bildene» → Run workflow). Bygger ingenting.
+name: Kopier Docker-bildene
+
+on:
+  push:
+    branches: [main]
+    paths: ['images.txt', 'kopier.sh', '.github/workflows/kopier.yml']
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      bilde:
+        description: 'Navnet på ett bilde, eller alle'
+        default: alle
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: kopier
+
+jobs:
+  kopier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Logg inn på registeret
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Kopier
+        env:
+          BILDE: ${{ inputs.bilde || 'alle' }}
+        run: ./kopier.sh "$BILDE"
