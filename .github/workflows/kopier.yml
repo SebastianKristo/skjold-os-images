@@ -17,6 +17,7 @@ on:
 permissions:
   contents: read
   packages: write
+  actions: write   # bare for det siste steget
 
 concurrency:
   group: kopier
@@ -35,3 +36,9 @@ jobs:
         env:
           BILDE: ${{ inputs.bilde || 'alle' }}
         run: ./kopier.sh "$BILDE"
+      # GitHub slår av tidsplanen i et åpent repo uten endringer på 60 dager. Dette holder den på.
+      - name: Hold tidsplanen på
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/kopier.yml/enable"
